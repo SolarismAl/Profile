@@ -8,6 +8,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("experience");
   const [isLoaded, setIsLoaded] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     setIsLoaded(true);
@@ -54,12 +55,12 @@ export default function Home() {
 
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 bg-black/20 backdrop-blur-xl border-b border-gray-800/50">
-        <div className="container mx-auto px-6 py-4">
+        <div className="container mx-auto px-4 sm:px-6 py-4">
           <div className="flex justify-between items-center">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="text-2xl font-bold"
+              className="text-xl sm:text-2xl font-bold flex-shrink-0"
             >
               <span className="text-white">Alfonso</span>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
@@ -67,7 +68,8 @@ export default function Home() {
               </span>
             </motion.div>
 
-            <div className="hidden md:flex items-center space-x-8">
+            {/* Desktop links */}
+            <div className="hidden sm:flex items-center space-x-6 md:space-x-8">
               {["About", "Resume", "Contact"].map((item, index) => (
                 <motion.a
                   key={item}
@@ -75,52 +77,62 @@ export default function Home() {
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
-                  className="text-gray-300 hover:text-white transition-all duration-300 relative group"
+                  className="text-gray-300 hover:text-white transition-all duration-300 relative group text-sm md:text-base"
                 >
                   {item}
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-500 group-hover:w-full transition-all duration-300"></span>
                 </motion.a>
               ))}
             </div>
-            {/* 
-            <motion.button
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5 }}
-              className="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center hover:scale-110 transition-transform"
+
+            {/* Mobile hamburger */}
+            <button
+              className="sm:hidden flex flex-col justify-center items-center w-9 h-9 space-y-1.5 focus:outline-none"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
             >
-              <svg
-                className="w-5 h-5 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              </svg>
-            </motion.button> */}
+              <span className={`block w-6 h-0.5 bg-cyan-400 transition-all duration-300 ${mobileMenuOpen ? "rotate-45 translate-y-2" : ""}`}></span>
+              <span className={`block w-6 h-0.5 bg-cyan-400 transition-all duration-300 ${mobileMenuOpen ? "opacity-0" : ""}`}></span>
+              <span className={`block w-6 h-0.5 bg-cyan-400 transition-all duration-300 ${mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""}`}></span>
+            </button>
           </div>
+
+          {/* Mobile dropdown */}
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="sm:hidden flex flex-col items-center space-y-4 pt-4 pb-2 border-t border-gray-800/50 mt-4"
+            >
+              {["About", "Resume", "Contact"].map((item) => (
+                <a
+                  key={item}
+                  href={`#${item.toLowerCase()}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-gray-300 hover:text-cyan-400 transition-colors text-base font-medium"
+                >
+                  {item}
+                </a>
+              ))}
+            </motion.div>
+          )}
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-6">
+      <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 pt-20">
         <div className="container mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Profile Image */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            {/* Profile Image - shown second on mobile, first on lg */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={isLoaded ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: 0.8 }}
-              className="flex justify-center lg:justify-end"
+              className="flex justify-center lg:justify-end order-first lg:order-last"
             >
               <div className="relative">
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 blur-2xl opacity-30 animate-pulse"></div>
-                <div className="relative w-80 h-80 rounded-2xl overflow-hidden border border-gray-700/50 bg-gradient-to-br from-gray-800 to-gray-900">
+                <div className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-2xl overflow-hidden border border-gray-700/50 bg-gradient-to-br from-gray-800 to-gray-900">
                   <div className="absolute inset-2 rounded-xl overflow-hidden">
                     <Image
                       src="/alfonso_solar.jpg"
@@ -145,15 +157,15 @@ export default function Home() {
               initial={{ opacity: 0, x: -50 }}
               animate={isLoaded ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-left"
+              className="text-center lg:text-left order-last lg:order-first"
             >
-              <div className="mb-6">
-                <span className="text-cyan-400 text-sm uppercase tracking-wider font-mono">
+              <div className="mb-4 sm:mb-6">
+                <span className="text-cyan-400 text-xs sm:text-sm uppercase tracking-wider font-mono">
                   &gt; Software Developer
                 </span>
               </div>
 
-              <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-tight">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-4 sm:mb-6 leading-tight">
                 <span className="text-white">Alfonso</span>
                 <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600">
@@ -161,33 +173,25 @@ export default function Home() {
                 </span>
               </h1>
 
-              <p className="text-gray-400 text-lg mb-8 max-w-lg font-light leading-relaxed">
+              <p className="text-gray-400 text-base sm:text-lg mb-6 sm:mb-8 max-w-lg mx-auto lg:mx-0 font-light leading-relaxed">
                 Crafting digital experiences with code. Transforming ideas into
                 scalable solutions using modern web technologies and innovative
                 approaches.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 mb-12">
+              <div className="flex flex-col sm:flex-row gap-4 mb-8 sm:mb-12 justify-center lg:justify-start">
                 <motion.a
                   href="mailto:alsolarapole@gmail.com"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300"
+                  className="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 text-center"
                 >
                   Let&apos;s Connect
                 </motion.a>
-                {/* <motion.a
-                  href="#about"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="px-8 py-4 border border-gray-700 text-white font-semibold rounded-xl hover:border-cyan-500 hover:shadow-lg transition-all duration-300"
-                >
-                  View Work
-                </motion.a> */}
               </div>
 
               {/* Tech Stack Icons */}
-              <div className="flex space-x-6">
+              <div className="flex flex-wrap gap-x-4 gap-y-2 justify-center lg:justify-start">
                 {["React", "Laravel", "Next.js", "Tailwind"].map(
                   (tech, index) => (
                     <motion.div
@@ -195,7 +199,7 @@ export default function Home() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.5 + index * 0.1 }}
-                      className="text-gray-500 hover:text-cyan-400 transition-colors cursor-pointer text-sm font-mono"
+                      className="text-gray-500 hover:text-cyan-400 transition-colors cursor-pointer text-xs sm:text-sm font-mono"
                     >
                       {tech}
                     </motion.div>
@@ -206,17 +210,17 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Floating Code Elements */}
-        <div className="absolute top-20 right-20 text-gray-700 font-mono text-sm opacity-50">
+        {/* Floating Code Elements - hidden on small screens */}
+        <div className="hidden xl:block absolute top-20 right-8 text-gray-700 font-mono text-sm opacity-50">
           <div>{"const developer = {"}</div>
-          <div className="ml-4">{'name: "Alfonso",'}</div>
-          <div className="ml-4">{'passion: "code"'}</div>
+          <div className="ml-4">{`name: "Alfonso",`}</div>
+          <div className="ml-4">{`passion: "code"`}</div>
           <div>{"}"}</div>
         </div>
       </section>
 
       {/* About Section */}
-      <section id="about" className="relative py-24 px-6">
+      <section id="about" className="relative py-16 sm:py-24 px-4 sm:px-6">
         <div className="container mx-auto relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -320,7 +324,7 @@ export default function Home() {
       </section>
 
       {/* Resume Section */}
-      <section id="resume" className="relative py-24 px-6">
+      <section id="resume" className="relative py-16 sm:py-24 px-4 sm:px-6">
         <div className="container mx-auto relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -338,13 +342,13 @@ export default function Home() {
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex justify-center mb-12">
-              <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-2xl p-1 flex">
+            <div className="flex justify-center mb-8 sm:mb-12">
+              <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-2xl p-1 flex flex-wrap justify-center gap-1">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 ${
+                    className={`px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-medium transition-all duration-300 flex items-center space-x-1 sm:space-x-2 text-sm sm:text-base ${
                       activeTab === tab.id
                         ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg"
                         : "text-gray-400 hover:text-white"
@@ -406,17 +410,17 @@ export default function Home() {
                       className="group relative"
                     >
                       <div className="absolute inset-0 bg-gradient-to-r from-gray-800/50 to-gray-900/50 rounded-xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
-                      <div className="relative bg-gray-900/30 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:border-cyan-500/30 transition-all duration-300">
-                        <div className="flex items-start justify-between mb-4">
+                      <div className="relative bg-gray-900/30 backdrop-blur-sm border border-gray-800 rounded-xl p-5 sm:p-6 hover:border-cyan-500/30 transition-all duration-300">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
                           <div>
-                            <h3 className="text-xl font-bold text-white mb-1">
+                            <h3 className="text-lg sm:text-xl font-bold text-white mb-1">
                               {job.title}
                             </h3>
-                            <p className="text-cyan-400 font-medium">
+                            <p className="text-cyan-400 font-medium text-sm sm:text-base">
                               {job.company}
                             </p>
                           </div>
-                          <div className="flex items-center space-x-2">
+                          <div className="flex items-center space-x-2 flex-shrink-0">
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-medium ${
                                 job.status === "active"
@@ -477,17 +481,17 @@ export default function Home() {
                       className="group relative"
                     >
                       <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
-                      <div className="relative bg-gray-900/30 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:border-purple-500/30 transition-all duration-300">
-                        <div className="flex items-start justify-between mb-4">
+                      <div className="relative bg-gray-900/30 backdrop-blur-sm border border-gray-800 rounded-xl p-5 sm:p-6 hover:border-purple-500/30 transition-all duration-300">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
                           <div>
-                            <h3 className="text-xl font-bold text-white mb-1">
+                            <h3 className="text-lg sm:text-xl font-bold text-white mb-1">
                               {edu.degree}
                             </h3>
-                            <p className="text-purple-400 font-medium">
+                            <p className="text-purple-400 font-medium text-sm sm:text-base">
                               {edu.school}
                             </p>
                           </div>
-                          <div className="flex items-center space-x-2">
+                          <div className="flex items-center flex-shrink-0">
                             <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/20 text-purple-400">
                               {edu.period}
                             </span>
@@ -689,7 +693,7 @@ export default function Home() {
       </section> */}
 
       {/* Contact Section */}
-      <section id="contact" className="relative py-24 px-6">
+      <section id="contact" className="relative py-16 sm:py-24 px-4 sm:px-6">
         <div className="container mx-auto relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -758,7 +762,7 @@ export default function Home() {
                             whileHover={{ x: 10 }}
                             className="flex items-center group cursor-pointer"
                           >
-                            <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center mr-4">
+                            <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center mr-4 flex-shrink-0">
                               <svg
                                 className="w-6 h-6 text-white"
                                 fill="none"
@@ -773,9 +777,9 @@ export default function Home() {
                                 />
                               </svg>
                             </div>
-                            <div>
+                            <div className="min-w-0">
                               <p className="text-gray-400 text-sm">Email</p>
-                              <p className="text-white font-medium group-hover:text-cyan-400 transition-colors">
+                              <p className="text-white font-medium group-hover:text-cyan-400 transition-colors break-all text-sm sm:text-base">
                                 alsolarapole@gmail.com
                               </p>
                             </div>
@@ -934,7 +938,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="relative py-12 px-6 border-t border-gray-800/50">
+      <footer className="relative py-10 sm:py-12 px-4 sm:px-6 border-t border-gray-800/50">
         <div className="container mx-auto relative z-10">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <motion.div
